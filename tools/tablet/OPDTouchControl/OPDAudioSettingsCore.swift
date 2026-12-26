@@ -27,23 +27,23 @@ public enum OPDAudioXScene: String, CaseIterable, Identifiable, Equatable {
 
     public var title: String {
         switch self {
-        case .music:  return "音乐模式"
-        case .movie:  return "电影模式"
-        case .common: return "通用模式"
-        case .game1:  return "游戏模式 1"
-        case .game2:  return "游戏模式 2"
-        case .voice:  return "人声模式"
+        case .music:  return OPDL10n.s(en: "Music Mode", zh: "音乐模式")
+        case .movie:  return OPDL10n.s(en: "Movie Mode", zh: "电影模式")
+        case .common: return OPDL10n.s(en: "Common Mode", zh: "通用模式")
+        case .game1:  return OPDL10n.s(en: "Game Mode 1", zh: "游戏模式 1")
+        case .game2:  return OPDL10n.s(en: "Game Mode 2", zh: "游戏模式 2")
+        case .voice:  return OPDL10n.s(en: "Voice Mode", zh: "人声模式")
         }
     }
 
     public var subtitle: String {
         switch self {
-        case .music:  return "Music · 均衡细腻听感"
-        case .movie:  return "Movie · 影院空间声场"
-        case .common: return "Common · 日常全场景"
-        case .game1:  return "Game1 · 空间定位增强"
-        case .game2:  return "Game2 · 震撼低频沉浸"
-        case .voice:  return "Voice · 清晰对话与播客"
+        case .music:  return OPDL10n.s(en: "Music · Balanced, detailed sound", zh: "Music · 均衡细腻听感")
+        case .movie:  return OPDL10n.s(en: "Movie · Cinematic spatial soundstage", zh: "Movie · 影院空间声场")
+        case .common: return OPDL10n.s(en: "Common · Everyday all-purpose", zh: "Common · 日常全场景")
+        case .game1:  return OPDL10n.s(en: "Game1 · Enhanced spatial positioning", zh: "Game1 · 空间定位增强")
+        case .game2:  return OPDL10n.s(en: "Game2 · Immersive punchy bass", zh: "Game2 · 震撼低频沉浸")
+        case .voice:  return OPDL10n.s(en: "Voice · Clear dialogue and podcasts", zh: "Voice · 清晰对话与播客")
         }
     }
 
@@ -83,13 +83,13 @@ public enum OPDAudioXOutputRoute: Equatable {
     public var displayName: String {
         switch self {
         case .audiox:
-            return "OplusAudioX 虚拟扬声器"
+            return OPDL10n.s(en: "OplusAudioX Virtual Speakers", zh: "OplusAudioX 虚拟扬声器")
         case .rawSpeaker:
-            return "原生直通扬声器"
+            return OPDL10n.s(en: "Native Passthrough Speakers", zh: "原生直通扬声器")
         case .other(let name):
-            return name.isEmpty ? "其他输出设备" : name
+            return name.isEmpty ? OPDL10n.s(en: "Other Output Device", zh: "其他输出设备") : name
         case .unknown:
-            return "未检测到输出设备"
+            return OPDL10n.s(en: "No Output Device Detected", zh: "未检测到输出设备")
         }
     }
 
@@ -236,9 +236,9 @@ public enum OPDAudioXAvailability: Equatable {
 
     public var summaryLabel: String {
         switch self {
-        case .ready:         return "服务运行中"
-        case .daemonStopped: return "服务未运行"
-        case .notInstalled:  return "未安装 OPDAudioX"
+        case .ready:         return OPDL10n.s(en: "Service Running", zh: "服务运行中")
+        case .daemonStopped: return OPDL10n.s(en: "Service Not Running", zh: "服务未运行")
+        case .notInstalled:  return OPDL10n.s(en: "OPDAudioX Not Installed", zh: "未安装 OPDAudioX")
         }
     }
 }
@@ -284,7 +284,7 @@ public struct OPDSmartPAKernelStatus: Equatable {
     }
 
     public var modeLabel: String {
-        if !available { return "当前内核未暴露" }
-        return enabled ? "闭环 Smart PA（SpeakerBoost 7.0）" : "开环直推（默认）"
+        if !available { return OPDL10n.s(en: "Not exposed by current kernel", zh: "当前内核未暴露") }
+        return enabled ? OPDL10n.s(en: "Closed-loop Smart PA (SpeakerBoost 7.0)", zh: "闭环 Smart PA（SpeakerBoost 7.0）") : OPDL10n.s(en: "Open-loop passthrough (default)", zh: "开环直推（默认）")
     }
 }

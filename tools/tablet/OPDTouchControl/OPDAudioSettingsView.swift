@@ -46,7 +46,7 @@ private enum OPDAudioXSystemBridge {
 
     static func runCtl(args: [String]) -> CommandOutcome {
         guard let url = ctlBinaryURL() else {
-            return CommandOutcome(ok: false, output: "未找到 \(OPDAudioXConstants.ctlBinaryPath)")
+            return CommandOutcome(ok: false, output: OPDL10n.s(en: "Not found: \(OPDAudioXConstants.ctlBinaryPath)", zh: "未找到 \(OPDAudioXConstants.ctlBinaryPath)"))
         }
         let proc = Process()
         proc.executableURL = url
@@ -153,7 +153,7 @@ final class OPDAudioSettingsStore: ObservableObject {
         let cmds = OPDAudioXCommandBuilder.forSceneSelection(scene, currentBypass: bypass)
         execute(
             commands: cmds,
-            successMessage: "已切换到\(scene.title)（实时生效）"
+            successMessage: OPDL10n.s(en: "Switched to \(scene.title) (applied live)", zh: "已切换到\(scene.title)（实时生效）")
         )
     }
 
@@ -162,7 +162,7 @@ final class OPDAudioSettingsStore: ObservableObject {
         let cmds = OPDAudioXCommandBuilder.forBypass(wantBypass)
         execute(
             commands: cmds,
-            successMessage: wantBypass ? "已开启旁路对比（关闭 OplusAudioX 音效）" : "已恢复 OplusAudioX 音效处理"
+            successMessage: wantBypass ? OPDL10n.s(en: "Bypass comparison enabled (OplusAudioX effects off)", zh: "已开启旁路对比（关闭 OplusAudioX 音效）") : OPDL10n.s(en: "OplusAudioX audio processing restored", zh: "已恢复 OplusAudioX 音效处理")
         )
     }
 
@@ -170,7 +170,7 @@ final class OPDAudioSettingsStore: ObservableObject {
         let cmds = OPDAudioXCommandBuilder.forOutputRoute(useAudioX: useAudioX)
         execute(
             commands: cmds,
-            successMessage: useAudioX ? "已切换到 OplusAudioX 虚拟扬声器" : "已切回原生直通扬声器"
+            successMessage: useAudioX ? OPDL10n.s(en: "Switched to OplusAudioX Virtual Speakers", zh: "已切换到 OplusAudioX 虚拟扬声器") : OPDL10n.s(en: "Switched back to Native Passthrough Speakers", zh: "已切回原生直通扬声器")
         )
     }
 
@@ -230,7 +230,7 @@ final class OPDAudioSettingsStore: ObservableObject {
             for args in commands {
                 let res = OPDAudioXSystemBridge.runCtl(args: args)
                 if !res.ok {
-                    failedMsg = res.output.isEmpty ? "opd-audiox-ctl \(args.joined(separator: " ")) 执行失败" : res.output
+                    failedMsg = res.output.isEmpty ? OPDL10n.s(en: "opd-audiox-ctl \(args.joined(separator: " ")) failed", zh: "opd-audiox-ctl \(args.joined(separator: " ")) 执行失败") : res.output
                     break
                 }
             }
@@ -286,7 +286,7 @@ struct OPDAudioSettingsView: View {
     }
 
     private var statusSection: some View {
-        Section("OplusAudioX 运行状态") {
+        Section(OPDL10n.s(en: "OplusAudioX Runtime Status", zh: "OplusAudioX 运行状态")) {
             HStack(spacing: 10) {
                 Circle()
                     .fill(statusDotColor)
@@ -296,28 +296,28 @@ struct OPDAudioSettingsView: View {
                 if let st = audioStore.status, st.alive {
                     Text("·")
                         .foregroundStyle(.secondary)
-                    Text(st.ioRunning ? "播放中" : "空闲（0% 占用）")
+                    Text(st.ioRunning ? OPDL10n.s(en: "Playing", zh: "播放中") : OPDL10n.s(en: "Idle (0% usage)", zh: "空闲（0% 占用）"))
                         .foregroundStyle(st.ioRunning ? .green : .secondary)
                 }
                 Spacer()
                 Button {
                     audioStore.refresh()
                 } label: {
-                    Label("刷新", systemImage: "arrow.clockwise")
+                    Label(OPDL10n.s(en: "Refresh", zh: "刷新"), systemImage: "arrow.clockwise")
                 }
                 .disabled(audioStore.isBusy)
             }
 
             if let st = audioStore.status, st.alive {
                 HStack {
-                    Text("当前生效模式")
+                    Text(OPDL10n.s(en: "Active Mode", zh: "当前生效模式"))
                     Spacer()
-                    Text(audioStore.bypass ? "已旁路（关闭音效）" : (st.scene?.title ?? audioStore.activeScene.title))
+                    Text(audioStore.bypass ? OPDL10n.s(en: "Bypassed (effects off)", zh: "已旁路（关闭音效）") : (st.scene?.title ?? audioStore.activeScene.title))
                         .foregroundStyle(audioStore.bypass ? .orange : .primary)
                 }
                 if let lvl = st.volLevel {
                     HStack {
-                        Text("动态音量档位")
+                        Text(OPDL10n.s(en: "Dynamic Volume Level", zh: "动态音量档位"))
                         Spacer()
                         Text("lvl\(lvl)")
                             .monospacedDigit()
@@ -326,7 +326,7 @@ struct OPDAudioSettingsView: View {
                 }
                 if !st.version.isEmpty {
                     HStack {
-                        Text("DSP 算法版本")
+                        Text(OPDL10n.s(en: "DSP Algorithm Version", zh: "DSP 算法版本"))
                         Spacer()
                         Text(st.version)
                             .monospaced()
@@ -334,11 +334,11 @@ struct OPDAudioSettingsView: View {
                     }
                 }
             } else if audioStore.availability == .notInstalled {
-                Text("未检测到 `/usr/local/bin/opd-audiox-ctl`。请先在宿主机提取本机原厂 OplusAudioX 文件（`bash scripts/extract_vendor_fw.sh --audiox`），并在平板构建安装 `tools/tablet/OPDAudioX`。")
+                Text(OPDL10n.s(en: "`/usr/local/bin/opd-audiox-ctl` was not found. First extract the tablet's stock OplusAudioX files on the host (`bash scripts/extract_vendor_fw.sh --audiox`), then build and install `tools/tablet/OPDAudioX` on the tablet.", zh: "未检测到 `/usr/local/bin/opd-audiox-ctl`。请先在宿主机提取本机原厂 OplusAudioX 文件（`bash scripts/extract_vendor_fw.sh --audiox`），并在平板构建安装 `tools/tablet/OPDAudioX`。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text("已检测到 `opd-audiox-ctl`，但 `opd-audioxd` 服务当前未回报在线状态。请检查 `/tmp/opd-audioxd.log` 或重新执行 `tools/tablet/OPDAudioX/install.sh`。")
+                Text(OPDL10n.s(en: "`opd-audiox-ctl` was found, but the `opd-audioxd` service has not reported online status. Check `/tmp/opd-audioxd.log` or rerun `tools/tablet/OPDAudioX/install.sh`.", zh: "已检测到 `opd-audiox-ctl`，但 `opd-audioxd` 服务当前未回报在线状态。请检查 `/tmp/opd-audioxd.log` 或重新执行 `tools/tablet/OPDAudioX/install.sh`。"))
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
@@ -352,18 +352,18 @@ struct OPDAudioSettingsView: View {
     }
 
     private var effectAndRouteSection: some View {
-        Section("音效开关与输出设备") {
-            Toggle("启用 OplusAudioX 音效处理", isOn: effectEnabledBinding)
+        Section(OPDL10n.s(en: "Audio Effects & Output Device", zh: "音效开关与输出设备")) {
+            Toggle(OPDL10n.s(en: "Enable OplusAudioX audio processing", zh: "启用 OplusAudioX 音效处理"), isOn: effectEnabledBinding)
                 .disabled(!canControlDaemon)
 
             Text(audioStore.bypass
-                 ? "当前处于旁路对比（Bypass ON）：音频经虚拟设备透明直通，便于实时 A/B 对比开启前后的听感差异。"
-                 : "实时生效，无需停止播放。关闭开关可立即切入旁路直通进行 A/B 听感对比。")
+                 ? OPDL10n.s(en: "Bypass comparison is active (Bypass ON): audio passes transparently through the virtual device for real-time A/B comparison.", zh: "当前处于旁路对比（Bypass ON）：音频经虚拟设备透明直通，便于实时 A/B 对比开启前后的听感差异。")
+                 : OPDL10n.s(en: "Applies live with no need to stop playback. Turning the switch off immediately switches to bypass/passthrough for A/B listening comparison.", zh: "实时生效，无需停止播放。关闭开关可立即切入旁路直通进行 A/B 听感对比。"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             HStack {
-                Text("当前系统默认输出")
+                Text(OPDL10n.s(en: "Current System Default Output", zh: "当前系统默认输出"))
                 Spacer()
                 Text(audioStore.outputRoute.displayName)
                     .foregroundStyle(audioStore.outputRoute.isAudioX ? .green : .secondary)
@@ -373,7 +373,7 @@ struct OPDAudioSettingsView: View {
                 Button {
                     audioStore.selectOutput(useAudioX: true)
                 } label: {
-                    Label("OplusAudioX 虚拟扬声器", systemImage: "hifispeaker.2.fill")
+                    Label(OPDL10n.s(en: "OplusAudioX Virtual Speakers", zh: "OplusAudioX 虚拟扬声器"), systemImage: "hifispeaker.2.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -383,7 +383,7 @@ struct OPDAudioSettingsView: View {
                 Button {
                     audioStore.selectOutput(useAudioX: false)
                 } label: {
-                    Label("原生直通扬声器", systemImage: "speaker.wave.2")
+                    Label(OPDL10n.s(en: "Native Passthrough Speakers", zh: "原生直通扬声器"), systemImage: "speaker.wave.2")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -391,11 +391,11 @@ struct OPDAudioSettingsView: View {
             }
 
             if case .other(let devName) = audioStore.outputRoute {
-                Text("当前默认输出为外部设备「\(devName)」。点击上方按钮可一键切回平板扬声器链路。")
+                Text(OPDL10n.s(en: "The current default output is external device \"\(devName)\". Click a button above to switch back to the tablet speaker path.", zh: "当前默认输出为外部设备「\(devName)」。点击上方按钮可一键切回平板扬声器链路。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if audioStore.outputRoute.isRawSpeaker {
-                Text("当前系统音频走原生直通扬声器（已停用 AudioX 虚拟设备），点击上方「OplusAudioX 虚拟扬声器」可立即启用音效链路。")
+                Text(OPDL10n.s(en: "System audio currently uses the native passthrough speakers (the AudioX virtual device is disabled). Click \"OplusAudioX Virtual Speakers\" above to enable the effects path immediately.", zh: "当前系统音频走原生直通扬声器（已停用 AudioX 虚拟设备），点击上方「OplusAudioX 虚拟扬声器」可立即启用音效链路。"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -403,7 +403,7 @@ struct OPDAudioSettingsView: View {
     }
 
     private var sceneSelectionSection: some View {
-        Section("音效模式（实时切换）") {
+        Section(OPDL10n.s(en: "Audio Modes (Live Switch)", zh: "音效模式（实时切换）")) {
             ForEach(OPDAudioXScene.allCases) { scene in
                 let isSelected = (audioStore.activeScene == scene && !audioStore.bypass)
                 Button {
@@ -437,16 +437,16 @@ struct OPDAudioSettingsView: View {
                 .disabled(!canControlDaemon)
             }
 
-            Text("点选任意模式将立即生效并自动关闭旁路状态，无需停止当前播放的音乐或视频。")
+            Text(OPDL10n.s(en: "Selecting any mode takes effect immediately and turns bypass off automatically; there is no need to stop the current music or video.", zh: "点选任意模式将立即生效并自动关闭旁路状态，无需停止当前播放的音乐或视频。"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
     }
 
     private var smartPASection: some View {
-        Section("底层功放链路（只读）") {
+        Section(OPDL10n.s(en: "Underlying Amplifier Path (Read-Only)", zh: "底层功放链路（只读）")) {
             HStack {
-                Text("TFA9866 功放模式")
+                Text(OPDL10n.s(en: "TFA9866 Amplifier Mode", zh: "TFA9866 功放模式"))
                 Spacer()
                 Text(audioStore.smartPA.modeLabel)
                     .foregroundStyle(audioStore.smartPA.enabled ? .green : .secondary)

@@ -1245,7 +1245,7 @@ def gate_c_host_unit_test(
         jobs.append(
             lambda: _run_swift(
                 "audio_settings_core_swift_test",
-                [swift_audio_core, swift_audio_test],
+                [swift_l10n, swift_audio_core, swift_audio_test],
                 frameworks=["Foundation"],
             )
         )
@@ -1712,7 +1712,11 @@ def gate_c_host_unit_test(
     passed = 0
     skipped = 0
     cached_hits = 0
-    workers = min(8, os.cpu_count() or 4, max(1, len(jobs)))
+    _workers_env = os.environ.get("OPD_GATE_C_WORKERS", "").strip()
+    if _workers_env.isdigit() and int(_workers_env) > 0:
+        workers = min(int(_workers_env), max(1, len(jobs)))
+    else:
+        workers = min(8, os.cpu_count() or 4, max(1, len(jobs)))
     with ThreadPoolExecutor(max_workers=workers) as ex:
         futs = [ex.submit(fn) for fn in jobs]
         for fut in futs:
